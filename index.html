@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0e11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Zero</title>
+<style>
+:root{--bg:#0c0e11;--sf:#14171c;--rs:#1b1f26;--line:#262b34;--tx:#ecebe6;--mut:#8a909b;--acc:#e3b55f;--onacc:#17120a;--usr:#222a36;--bad:#e5736a}
+@media(prefers-color-scheme:light){:root{--bg:#f5f3ee;--sf:#fff;--rs:#f0ede5;--line:#e2ded3;--tx:#1c1c1a;--mut:#6c7078;--acc:#9b6a14;--onacc:#fff;--usr:#e9e4d6;--bad:#c0392b}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:780px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px}
+.lg{width:30px;height:30px;color:var(--acc)}
+.brand b{display:block;font:700 19px/1.1 system-ui,sans-serif;letter-spacing:.8px}
+.brand small{color:var(--mut);font-size:12px}
+.hbs{display:flex;gap:8px}
+.pill{background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-size:14px}
+#msgs{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.row{display:flex;flex-direction:column;max-width:88%}
+.row.u{align-self:flex-start}.row.z{align-self:flex-end}
+.bub{padding:11px 15px;border-radius:18px;line-height:1.95;font-size:17px;overflow-wrap:anywhere}
+.u .bub{background:var(--usr);border-bottom-right-radius:5px}
+.z .bub{background:var(--sf);border:1px solid var(--line);border-bottom-left-radius:5px}
+.acts{display:flex;gap:14px;padding:4px 6px 0}
+.acts button{background:none;border:0;color:var(--mut);font-size:12.5px;padding:2px 0}
+.acts button:active{color:var(--acc)}
+code{background:var(--rs);padding:1px 6px;border-radius:6px;font-size:.88em}
+.dots{display:inline-flex;gap:5px;padding:6px 2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:b 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.card{align-self:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:2;max-width:92%}
+.card b{color:var(--acc);font-family:system-ui,monospace;margin-left:8px}
+#welcome{margin:auto;text-align:center;padding:20px 10px}
+#welcome .lg{width:64px;height:64px}
+#welcome h1{font:700 34px system-ui,sans-serif;letter-spacing:1.5px;margin:10px 0 6px}
+#welcome p{color:var(--mut);line-height:1.9;margin-bottom:22px}
+.chips{display:flex;flex-direction:column;gap:9px;max-width:330px;margin:0 auto}
+.chip{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 16px;text-align:right;font-size:15px}
+.chip:active{border-color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--tx);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center;z-index:30}
+#toast.on{opacity:1;transform:translateX(-50%)}#toast.err{background:var(--bad);color:#fff}
+#menu{display:none;margin:0 12px 6px;background:var(--sf);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#menu.on{display:block}
+#menu button{display:flex;gap:12px;align-items:baseline;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 16px;text-align:right}
+#menu button:last-child{border:0}
+#menu b{font-family:system-ui,monospace;color:var(--acc);min-width:76px;text-align:left;direction:ltr}
+#menu span{color:var(--mut);font-size:14px}
+form{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.in{flex:1;display:flex;background:var(--sf);border:1px solid var(--line);border-radius:24px;padding:4px 6px 4px 14px}
+.in:focus-within{border-color:var(--acc)}
+textarea{flex:1;resize:none;border:0;background:none;color:var(--tx);font:inherit;font-size:17px;line-height:1.7;padding:7px 0;max-height:140px;outline:none}
+#send{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.45}
+#send svg{width:22px;height:22px}
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
+#drawer.on{display:flex}
+#sheet{width:100%;max-width:780px;margin:0 auto;max-height:88dvh;overflow:auto;background:var(--sf);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sh h2{font-size:20px}
+.x{background:none;border:0;font-size:20px;color:var(--mut)}
+#stats{color:var(--mut);font-size:13.5px;margin:6px 0 14px}
+.r2{display:flex;gap:8px;flex-wrap:wrap}
+.sm{background:none;border:1px solid var(--line);border-radius:10px;padding:5px 14px;font-size:13.5px;text-decoration:none}
+#sheet h3{font-size:15px;color:var(--acc);margin:20px 0 4px}
+.it{border-top:1px solid var(--line);padding:11px 0;font-size:15px;line-height:1.8}
+.tag{font-size:11px;border-radius:8px;padding:1px 8px;margin-left:6px;border:1px solid var(--line);color:var(--mut)}
+.tag.pending{color:var(--acc);border-color:var(--acc)}
+.ia{margin-top:6px;display:flex;gap:8px}
+.mut{color:var(--mut);font-size:14px}
+.danger{margin-top:26px;width:100%;background:none;border:1px solid var(--bad);color:var(--bad);border-radius:12px;padding:10px}
+.bye{height:100dvh;display:grid;place-items:center;text-align:center;color:var(--mut);line-height:2}
+#att{background:none;border:0;color:var(--mut);padding:0 6px;display:grid;place-items:center;align-self:flex-end;height:42px}#att svg{width:22px;height:22px}
+#prev{display:none;gap:8px;padding:8px 14px 0;overflow-x:auto}#prev.on{display:flex}
+.pf{position:relative;flex:none;height:58px;border-radius:12px;border:1px solid var(--line);background:var(--sf);display:flex;align-items:center;padding:0 12px;font-size:12px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf img{height:100%;margin:0 -12px;border-radius:11px;display:block}
+.pf .rm{position:absolute;top:2px;left:2px;background:var(--bad);color:#fff;border:0;border-radius:50%;width:18px;height:18px;font-size:10px;padding:0}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fl img{max-height:160px;max-width:100%;border-radius:12px}.fl span{background:var(--rs);border-radius:8px;padding:2px 10px;font-size:12.5px}
+select{width:100%;background:var(--rs);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;direction:ltr}
+#ebar{display:none;justify-content:space-between;align-items:center;margin:0 12px 2px;padding:7px 14px;border-radius:12px;background:var(--rs);color:var(--acc);font-size:13px}
+#ebar.on{display:flex}#ebar button{background:none;border:0;color:var(--mut);font-size:16px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11.5 21.5 20.5 10.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol></svg>
+<div id="app">
+ <header>
+  <div class="brand"><svg class="lg"><use href="#logo"/></svg><div><b>Zero</b><small id="sub">متصل</small></div></div>
+  <div class="hbs"><button class="pill" id="newb">جديد</button><button class="pill" id="memb">الذاكرة</button></div>
+ </header>
+ <main id="msgs">
+  <div id="welcome">
+   <svg class="lg"><use href="#logo"/></svg>
+   <h1>Zero</h1>
+   <p>صديق رقمي يتعلّم منك،<br>ولا يجاملك.</p>
+   <div class="chips">
+    <button class="chip" data-t="قيّم لي هذا النص بصراحة: ">قيّم لي نصاً بصراحة</button>
+    <button class="chip" data-t="فكّك معي هذه الفكرة: ">فكّك معي فكرة</button>
+    <button class="chip" data-t="اكتب معي مشهداً أدبياً عن: ">اكتب معي مشهداً أدبياً</button>
+   </div>
+  </div>
+ </main>
+ <div id="toast"></div>
+ <div id="menu"></div>
+ <div id="ebar"><span>تعديل الرسالة: سيُحذف ما بعدها ويُجاب من جديد</span><button id="ecancel" type="button">✕</button></div>
+<div id="prev"></div><input type="file" id="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.py,.js,.html,.log,.xml,.yml,.yaml,.ini,.sh,.sql">
+ <form id="f"><div class="in"><button type="button" id="att" aria-label="attach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7-7l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg></button><textarea id="box" rows="1" placeholder="اكتب لـ Zero…   أو  /  للأوامر"></textarea></div>
+  <button id="send" type="submit" aria-label="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+</div>
+<div id="drawer"><div id="sheet">
+ <div class="sh"><h2>الذاكرة</h2><button class="x" id="close">✕</button></div>
+ <div id="stats"></div>
+ <div class="r2"><button class="sm" data-op="reflect">تأمّل الآن</button><button class="sm" data-op="reset">جلسة جديدة</button><button class="sm" id="expb">تصدير</button><button class="sm" id="impb">استيراد</button><button class="sm" id="keyb">مفتاح Gemini</button><input type="file" id="impf" hidden accept=".json"></div>
+ <div id="ses"></div><h3 id="bh">العقل</h3><select id="bsel"><option value="auto">تلقائي: سحابي مع الإنترنت، ومحلي بدونه</option><option value="local">محلي فقط (خاص، بلا إنترنت)</option><option value="cloud">سحابي فقط</option></select><h3 id="mh">النموذج</h3><select id="msel"></select><p class="mut" id="mnote"></p>
+ <div id="mem"></div>
+ <button class="danger" id="wipeb">مسح كل بيانات Zero من هذا الجهاز</button>
+</div></div>
+<div id="keym" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:20px"><div style="background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px;width:100%"><h2 style="font-size:19px;margin-bottom:8px">مفتاح Gemini</h2><p class="mut" style="line-height:1.9;margin-bottom:12px">يُحفظ المفتاح على هذا الجهاز فقط، داخل المتصفح. احصل عليه مجاناً من aistudio.google.com ثم Get API key.</p><input id="keyin" type="password" autocomplete="off" placeholder="الصق المفتاح هنا" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;direction:ltr;margin-bottom:12px"><div class="r2"><button class="sm" id="keysave" style="background:var(--acc);color:var(--onacc);border:0">حفظ</button><button class="sm" id="keycancel">إلغاء</button></div></div></div>
+<script src="zerocore.js"></script>
+<script>
+const $=s=>document.querySelector(s),msgs=$('#msgs'),box=$('#box'),send=$('#send'),menu=$('#menu');
+const WEL=$('#welcome').outerHTML;
+const CMDS=[{c:'/c',d:'صحّح آخر ردّ (اكتب التصحيح بعده)',a:1},{c:'/reflect',d:'تأمّل الجلسة الآن'},{c:'/new',d:'جلسة جديدة'},{c:'/sessions',d:'الجلسات السابقة'},{c:'/memory',d:'افتح الذاكرة'},{c:'/help',d:'اعرض الأوامر'}];
+let busy=false,tt;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>esc(t).replace(/^#{1,6}\s*(.+)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+const scroll=()=>{msgs.scrollTop=msgs.scrollHeight};
+function toast(t,err){const e=$('#toast');e.textContent=t;e.className='on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',3200)}
+async function api(op,data={}){try{const r=await ZeroCore.handle({op,...data});if(r.nokey)setTimeout(openKey,200);return r}catch(e){return{error:String(e.message||e)}}}
+function clearWelcome(){const w=$('#welcome');if(w)w.remove()}
+function add(role,text,files){
+ clearWelcome();const r=document.createElement('div');r.className='row '+role;
+ const b=document.createElement('div');b.className='bub';b.innerHTML=fmt(text);b.dataset.raw=text;r.appendChild(b);
+ if(files&&files.length){const fl=document.createElement('div');fl.className='fl';fl.innerHTML=files.map(f=>f.url?`<img src="${f.url}">`:`<span>📎 ${esc(f.name)}</span>`).join('');b.appendChild(fl)}
+ if(role==='z'){const a=document.createElement('div');a.className='acts';a.innerHTML='<button data-a="copy">نسخ</button><button data-a="fix">تصحيح</button>';r.appendChild(a)}else if(role==='u'){const a=document.createElement('div');a.className='acts';a.innerHTML='<button data-a="edit">تعديل</button>';r.appendChild(a);r.dataset.nf=(files||[]).length}
+ msgs.appendChild(r);scroll();return r;
+}
+function typing(){clearWelcome();const r=document.createElement('div');r.className='row z';r.innerHTML='<div class="bub"><span class="dots"><i></i><i></i><i></i></span></div>';msgs.appendChild(r);scroll();return r}
+function card(h){clearWelcome();const c=document.createElement('div');c.className='card';c.innerHTML=h;msgs.appendChild(c);scroll()}
+msgs.onclick=e=>{
+ const c=e.target.closest('.chip');if(c){box.value=c.dataset.t;box.focus();resize();return}
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ if(b.dataset.a==='copy'){navigator.clipboard.writeText(b.closest('.row').querySelector('.bub').dataset.raw).then(()=>toast('تم النسخ'),()=>toast('تعذّر النسخ',1))}
+ else if(b.dataset.a==='edit')startEdit(b.closest('.row'));else{box.value='/c ';box.focus();resize();updMenu()}
+};
+function renderState(s){
+ if(!s)return;
+ $('#sub').textContent='متصل · '+(s.provider||'');
+ $('#ses').innerHTML='<h3>الجلسات السابقة</h3>'+((s.sessions||[]).length?s.sessions.map(x=>`<div class="it"><b>${esc(x.title)}</b><div class="mut">${x.when} · ${x.n} رسالة${x.current?' · الحالية':''}</div>${x.current?'':`<div class="ia"><button class="sm" data-op="open" data-id="${esc(x.id)}">فتح</button><button class="sm" data-op="delsession" data-id="${esc(x.id)}">حذف</button></div>`}</div>`).join(''):'<p class="mut">لا جلسات محفوظة بعد.</p>');
+ const bs=$('#bsel'),hm=s.mode!=null;$('#bh').style.display=bs.style.display=hm?'':'none';if(hm)bs.value=s.mode;
+ const ms=$('#msel'),has=s.models&&s.models.length;$('#mh').style.display=ms.style.display=$('#mnote').style.display=has?'':'none';
+ if(has){ms.innerHTML='<option value="">تلقائي (يجرّب الأنسب)</option>'+s.models.map(m=>`<option value="${esc(m)}"${m===s.model?' selected':''}>${esc(m)}</option>`).join('');$('#mnote').textContent='لكل نموذج حدود مجانية مختلفة. تجد حدود حسابك في ai.dev/rate-limit'}
+ const rules=s.rules.filter(r=>r.status!=='rejected'),act=rules.filter(r=>r.status==='active').length;
+ $('#stats').textContent=`${act} قواعد فعّالة · ${rules.length-act} بانتظار موافقتك · ${s.facts.length} حقائق · ${s.views.length} مواقف`;
+ const none='<p class="mut">لا شيء بعد.</p>',del=(i)=>`<button class="sm" data-op="forget" data-id="${esc(i)}">حذف</button>`;
+ $('#mem').innerHTML='<h3>القواعد التي تعلّمها</h3>'+(rules.length?rules.map(r=>`<div class="it"><span class="tag ${r.status}">${r.status==='active'?'فعّالة':'بانتظار موافقتك'}</span>${esc(r.text)}<div class="ia">${r.status==='pending'?`<button class="sm" data-op="approve" data-id="${esc(r.id)}">اعتماد</button><button class="sm" data-op="reject" data-id="${esc(r.id)}">رفض</button>`:''}${del(r.id)}</div></div>`).join(''):none)
+ +'<h3>ما يعرفه عنك</h3>'+(s.facts.length?s.facts.map(f=>`<div class="it">${esc(f.key)}: ${esc(f.value)} <span class="mut">(ثقة ${f.confidence})</span><div class="ia">${del(f.key)}</div></div>`).join(''):none)
+ +'<h3>مواقفه الخاصة</h3>'+(s.views.length?s.views.map(v=>`<div class="it">${esc(v.text)}<div class="ia">${del(v.id)}</div></div>`).join(''):none);
+}
+const openD=()=>$('#drawer').classList.add('on'),closeD=()=>$('#drawer').classList.remove('on');
+$('#memb').onclick=openD;$('#close').onclick=closeD;
+$('#newb').onclick=()=>runCmd('/new');
+$('#drawer').onclick=async e=>{
+ if(e.target.id==='drawer')return closeD();
+ const b=e.target.closest('button[data-op]');if(!b)return;
+ b.disabled=true;if(b.dataset.op==='reflect')toast('أتأمّل الجلسة…');
+ const r=await api(b.dataset.op,{id:b.dataset.id||''});
+ if(r.error)toast(r.error,1);else if(r.note)toast(r.note);renderState(r.state);
+ if(b.dataset.op==='reset'){msgs.innerHTML=WEL;closeD()}
+ else if(b.dataset.op==='open'&&!r.error){msgs.innerHTML='';const h=r.state.history;if(h.length)h.forEach(m=>add(m.role==='user'?'u':'z',m.content,(m.names||[]).map(n=>({name:n}))));else msgs.innerHTML=WEL;closeD();scroll()}
+ else b.disabled=false;
+};
+async function runCmd(t){
+ const [c,...rest]=t.split(/\s+/),arg=rest.join(' ');
+ if(c==='/c'){if(!arg)return toast('اكتب التصحيح بعد /c',1);const r=await api('correct',{text:arg});toast(r.error||r.note,!!r.error);renderState(r.state)}
+ else if(c==='/reflect'){toast('أتأمّل الجلسة…');const r=await api('reflect');toast(r.error||r.note,!!r.error);renderState(r.state)}
+ else if(c==='/new'){const r=await api('reset');msgs.innerHTML=WEL;toast(r.note||'جلسة جديدة');renderState(r.state)}
+ else if(c==='/memory'||c==='/sessions')openD();
+ else if(c==='/__stop'){if(confirm('إيقاف Zero؟ لتشغيله مجدداً افتح Termux واكتب zero')){await api('shutdown');document.body.innerHTML='<div class="bye"><div>تم إيقاف Zero.<br>لتشغيله: افتح Termux واكتب <code>zero</code></div></div>'}}
+ else if(c==='/help')card(CMDS.map(x=>`<div><b>${x.c}</b>${x.d}</div>`).join(''));
+ else toast('أمر غير معروف. اكتب / لعرض الأوامر',1);
+}
+function updMenu(){
+ const v=box.value;
+ if(v[0]==='/'&&!/\s/.test(v)){const m=CMDS.filter(c=>c.c.startsWith(v));menu.innerHTML=m.map(c=>`<button type="button" data-c="${c.c}" data-a="${c.a?1:''}"><b>${c.c}</b><span>${c.d}</span></button>`).join('');menu.classList.toggle('on',m.length>0)}
+ else menu.classList.remove('on');
+}
+menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a){box.value=b.dataset.c+' ';box.focus();menu.classList.remove('on')}else{box.value='';menu.classList.remove('on');runCmd(b.dataset.c)}};
+function resize(){box.style.height='auto';box.style.height=Math.min(box.scrollHeight,140)+'px'}
+box.addEventListener('input',()=>{resize();updMenu()});
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/Android|iPhone|iPad/.test(navigator.userAgent)){e.preventDefault();$('#f').requestSubmit()}});
+$('#f').onsubmit=async e=>{
+ e.preventDefault();const t=box.value.trim();if((!t&&!pend.length)||busy)return;
+ box.value='';resize();menu.classList.remove('on');
+ if(t[0]==='/'&&!pend.length&&!editing)return runCmd(t);
+ const fs=pend;pend=[];renderPrev();
+ let op='chat',extra={};
+ if(editing){const us=[...msgs.querySelectorAll('.row.u')];extra={back:us.length-us.indexOf(editing),keep:+editing.dataset.nf>0&&!fs.length};
+  let n=editing;while(n){const nx=n.nextSibling;n.remove();n=nx}op='edit';stopEdit()}
+ busy=true;send.disabled=true;const ub=add('u',t,fs),w=typing();
+ const r=await api(op,{text:t,files:fs.map(({name,mime,data})=>({name,mime,data})),...extra});w.remove();
+ if(r.error){toast(r.error,1);if(op==='edit')renderHistory(r.state);else ub.remove();box.value=t;resize()}
+ else if(op==='edit')renderHistory(r.state);
+ else add('z',r.reply);
+ renderState(r.state);busy=false;send.disabled=false;box.focus();
+};
+let editing=null;
+function startEdit(row){if(busy)return;editing=row;box.value=row.querySelector('.bub').dataset.raw;resize();$('#ebar').classList.add('on');box.focus()}
+function stopEdit(){editing=null;$('#ebar').classList.remove('on')}
+$('#ecancel').onclick=()=>{stopEdit();box.value='';resize()};
+function renderHistory(s){msgs.innerHTML='';if(s.history.length)s.history.forEach(m=>add(m.role==='user'?'u':'z',m.content,(m.names||[]).map(n=>({name:n}))));else msgs.innerHTML=WEL}
+let pend=[];const prev=$('#prev'),fin=$('#file');
+$('#att').onclick=()=>fin.click();
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(',')[1]);x.readAsDataURL(f)});
+async function shrink(f){const url=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+ const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);const d=c.toDataURL('image/jpeg',.85);return{data:d.split(',')[1],url:d}}
+fin.onchange=async()=>{
+ for(const f of fin.files){const name=f.name,mime=f.type||'';
+  if(pend.length>=4){toast('الحد الأقصى 4 مرفقات',1);break}
+  try{
+   if(mime.startsWith('image/')){const s=await shrink(f);pend.push({name,mime:'image/jpeg',data:s.data,url:s.url})}
+   else if(mime==='application/pdf'||mime.startsWith('text/')||mime==='application/json'||/\.(txt|md|csv|json|py|js|html|log|xml|yml|yaml|ini|sh|sql)$/i.test(name)){
+    if(f.size>12e6){toast('الملف كبير جداً: '+name,1);continue}
+    pend.push({name,mime:(mime==='application/pdf'||mime==='application/json')?mime:(mime.startsWith('text/')?mime:'text/plain'),data:await b64(f)})}
+   else toast('نوع غير مدعوم: '+name+' (المدعوم: صور، PDF، نصوص)',1);
+  }catch(e){toast('تعذّرت قراءة '+name,1)}
+ }
+ fin.value='';renderPrev();
+};
+function renderPrev(){prev.className=pend.length?'on':'';prev.innerHTML=pend.map((f,i)=>`<div class="pf">${f.url?`<img src="${f.url}">`:esc(f.name)}<button class="rm" data-i="${i}" type="button">✕</button></div>`).join('')}
+prev.onclick=e=>{const b=e.target.closest('.rm');if(b){pend.splice(+b.dataset.i,1);renderPrev()}};
+$('#bsel').onchange=async e=>{const r=await api('mode',{id:e.target.value});toast(r.error||r.note,!!r.error);renderState(r.state)};
+$('#msel').onchange=async e=>{const r=await api('model',{id:e.target.value});toast(r.error||r.note,!!r.error);renderState(r.state)};
+const openKey=()=>{$('#keym').style.display='flex';$('#keyin').focus()},closeKey=()=>{$('#keym').style.display='none';$('#keyin').value=''};
+$('#keyb').onclick=()=>{closeD();openKey()};$('#keycancel').onclick=closeKey;
+$('#keysave').onclick=async()=>{const k=$('#keyin').value.trim();if(!k)return;const r=await api('setkey',{key:k});closeKey();toast(r.error||'تم حفظ المفتاح',!!r.error);renderState(r.state)};
+$('#expb').onclick=()=>{const b=new Blob([JSON.stringify(ZeroCore.exportAll())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='zero-memory.json';a.click()};
+$('#impb').onclick=()=>$('#impf').click();
+$('#impf').onchange=async e=>{try{ZeroCore.importAll(JSON.parse(await e.target.files[0].text()));location.reload()}catch(x){toast('ملف غير صالح',1)}};
+$('#wipeb').onclick=()=>{if(confirm('سيُمسح كل ما يخص Zero من هذا الجهاز (الذاكرة والجلسات والمفتاح). متابعة؟')){ZeroCore.wipe();location.reload()}};
+ZeroCore.ready().then(()=>{const s=ZeroCore.state();s.history.forEach(m=>add(m.role==='user'?'u':'z',m.content,(m.names||[]).map(n=>({name:n}))));renderState(s);if(!ZeroCore.hasKey())openKey()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
